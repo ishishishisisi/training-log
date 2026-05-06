@@ -13,6 +13,8 @@
   --border:#e0e0e0;--border2:#d0d0d0;
   --accent:#185FA5;--accent-bg:#E6F1FB;--accent-text:#0C447C;
   --green:#0F6E56;--green-bg:#E1F5EE;--green-text:#085041;
+  --orange:#C05000;--orange-bg:#FFF0E6;
+  --red:#C0392B;
   --radius:10px;--radius-sm:7px;
 }
 @media(prefers-color-scheme:dark){
@@ -22,12 +24,13 @@
     --border:#3a3a3c;--border2:#48484a;
     --accent-bg:#0d2d4a;--accent-text:#90c4f0;
     --green-bg:#0a2e26;--green-text:#6ecfb5;
+    --orange-bg:#2e1a00;
   }
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 .app{padding:1rem;max-width:480px;margin:0 auto}
-h1{font-size:17px;font-weight:600;margin-bottom:1rem;color:var(--text)}
+h1{font-size:17px;font-weight:600;margin-bottom:1rem;color:var(--text);display:flex;align-items:center;justify-content:space-between}
 .tabs{display:flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:1.25rem}
 .tab{flex:1;padding:9px 4px;font-size:13px;text-align:center;cursor:pointer;background:var(--bg);color:var(--text2);border:none;transition:background 0.15s;font-family:inherit}
 .tab.active{background:var(--bg2);color:var(--text);font-weight:500}
@@ -41,13 +44,14 @@ h1{font-size:17px;font-weight:600;margin-bottom:1rem;color:var(--text)}
 .metric-value.green{color:var(--green)}
 .label{font-size:13px;color:var(--text2);margin-bottom:6px;display:block;margin-top:10px}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-input[type=text],input[type=number]{
+input[type=text],input[type=number],input[type=password]{
   background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
   padding:8px 10px;font-size:15px;color:var(--text);font-family:inherit;outline:none;
   transition:border-color 0.15s;
 }
-input[type=text]:focus,input[type=number]:focus{border-color:var(--accent)}
+input[type=text]:focus,input[type=number]:focus,input[type=password]:focus{border-color:var(--accent)}
 input[type=text]{width:100%}
+input[type=password]{width:100%}
 input[type=number]{width:76px;text-align:center}
 input[type=range]{flex:1;accent-color:var(--accent)}
 .rpe-val{font-size:16px;font-weight:600;min-width:22px;text-align:right;color:var(--text)}
@@ -78,14 +82,70 @@ button:active{opacity:0.75}
 .history-row:last-child{border-bottom:none}
 .history-row .date{color:var(--text2);min-width:40px}
 .btn-secondary{background:var(--bg2);color:var(--text);border:1px solid var(--border2);width:100%}
-.btn-danger{background:none;color:#C0392B;border:1px solid #C0392B;width:100%;margin-top:8px}
+.btn-danger{background:none;color:var(--red);border:1px solid var(--red);width:100%;margin-top:8px}
 .saved-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:middle}
 .record-count{font-size:12px;color:var(--text2);margin-bottom:10px}
+
+/* === WebDAV status bar === */
+.sync-bar{
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;padding:6px 10px;border-radius:var(--radius-sm);
+  margin-bottom:12px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text2);
+}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sync-dot.ok{background:#22c55e}
+.sync-dot.err{background:#ef4444}
+.sync-dot.warn{background:#f59e0b}
+.sync-dot.spin{
+  background:var(--accent);
+  animation:pulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes pulse{from{opacity:0.3}to{opacity:1}}
+.sync-bar .sync-push{margin-left:auto;background:none;border:none;color:var(--accent);font-size:12px;padding:2px 4px;cursor:pointer;font-family:inherit}
+
+/* === 設定モーダル === */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;
+  align-items:center;justify-content:center;padding:1rem;
+}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg);border-radius:var(--radius);padding:1.25rem;width:100%;max-width:400px}
+.modal h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.modal .field{margin-bottom:12px}
+.modal .field label{font-size:13px;color:var(--text2);display:block;margin-bottom:5px}
+.modal .actions{display:flex;gap:8px;margin-top:16px}
+.modal .actions button{flex:1}
+.modal .actions .cancel{background:var(--bg2);color:var(--text);border:1px solid var(--border2)}
+.cfg-btn{background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;padding:2px 4px;line-height:1}
+
+/* === オフライン警告 === */
+.offline-banner{
+  display:none;background:var(--orange-bg);border:1px solid var(--orange);
+  border-radius:var(--radius-sm);padding:8px 12px;font-size:12px;
+  color:var(--orange);margin-bottom:12px;
+}
+.offline-banner.show{display:block}
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>トレーニング負荷記録</h1>
+  <h1>
+    トレーニング負荷記録
+    <button class="cfg-btn" onclick="openSettings()" title="WebDAV設定">⚙️</button>
+  </h1>
+
+  <!-- 同期ステータスバー -->
+  <div class="sync-bar" id="sync-bar">
+    <span class="sync-dot warn" id="sync-dot"></span>
+    <span id="sync-label">設定を確認中...</span>
+    <button class="sync-push" onclick="syncNow()">今すぐ同期</button>
+  </div>
+
+  <!-- オフライン警告 -->
+  <div class="offline-banner" id="offline-banner">
+    ⚠️ WebDAVに接続できません。ローカルキャッシュで動作中。接続が回復したら「今すぐ同期」を押してください。
+  </div>
 
   <div class="tabs">
     <button class="tab active" onclick="switchTab('workout')">ワークアウト</button>
@@ -192,157 +252,375 @@ button:active{opacity:0.75}
   </div>
 </div>
 
+<!-- 設定モーダル -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <h2>⚙️ WebDAV 接続設定</h2>
+    <div class="field">
+      <label>WebDAV URL（data フォルダのURL）</label>
+      <input type="text" id="cfg-url" placeholder="例: http://100.x.x.x/webdav/data/"/>
+    </div>
+    <div class="field">
+      <label>ユーザー名</label>
+      <input type="text" id="cfg-user" placeholder="IISのユーザー名" autocomplete="username"/>
+    </div>
+    <div class="field">
+      <label>パスワード</label>
+      <input type="password" id="cfg-pass" placeholder="パスワード" autocomplete="current-password"/>
+    </div>
+    <p class="note" style="margin-bottom:4px">
+      ※ データは <code>training_data.json</code> として上記URLに保存されます。<br>
+      ※ 認証情報はこの端末の localStorage にのみ保存されます。
+    </p>
+    <div class="actions">
+      <button class="cancel" onclick="closeSettings()">キャンセル</button>
+      <button onclick="saveSettings()">接続テスト &amp; 保存</button>
+    </div>
+    <p class="note" id="cfg-result" style="text-align:center;margin-top:10px"></p>
+  </div>
+</div>
+
 <script>
-var TARGET=400;
-var TODAY=new Date().toISOString().slice(0,10);
-var menus=[];
+// ============================================================
+// 定数・グローバル
+// ============================================================
+var TARGET = 400;
+var TODAY  = new Date().toISOString().slice(0, 10);
+var menus  = [];
+var DATA_FILENAME = 'training_data.json';
 
-function rpeCoef(r){return r<=3?0.5:r<=6?1.0:r<=8?2.0:4.0;}
-function fmtDate(d){var p=d.split('-');return p[1]+'/'+p[2];}
-function totalLoad(){return menus.reduce(function(s,m){return s+m.load;},0);}
-function loadStorage(){try{return JSON.parse(localStorage.getItem('tl_records')||'[]');}catch(e){return[];}}
-function saveStorage(r){localStorage.setItem('tl_records',JSON.stringify(r));}
+// ============================================================
+// WebDAV 設定管理
+// ============================================================
+function getCfg() {
+  return {
+    url:  localStorage.getItem('dav_url')  || '',
+    user: localStorage.getItem('dav_user') || '',
+    pass: localStorage.getItem('dav_pass') || ''
+  };
+}
+function setCfg(url, user, pass) {
+  localStorage.setItem('dav_url',  url);
+  localStorage.setItem('dav_user', user);
+  localStorage.setItem('dav_pass', pass);
+}
+function openSettings() {
+  var c = getCfg();
+  document.getElementById('cfg-url').value  = c.url;
+  document.getElementById('cfg-user').value = c.user;
+  document.getElementById('cfg-pass').value = c.pass;
+  document.getElementById('cfg-result').textContent = '';
+  document.getElementById('settings-modal').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+async function saveSettings() {
+  var url  = document.getElementById('cfg-url').value.trim();
+  var user = document.getElementById('cfg-user').value.trim();
+  var pass = document.getElementById('cfg-pass').value;
+  var res  = document.getElementById('cfg-result');
+  if (!url) { res.textContent = '⚠️ URLを入力してください'; return; }
+  // 末尾スラッシュ保証
+  if (!url.endsWith('/')) url += '/';
+  res.textContent = '接続テスト中...';
+  try {
+    var r = await davFetch('GET', url + DATA_FILENAME, user, pass);
+    if (r.ok || r.status === 404) {
+      setCfg(url, user, pass);
+      res.textContent = r.status === 404
+        ? '✅ 接続成功（データファイルは初回保存時に作成されます）'
+        : '✅ 接続成功・既存データを読み込みました';
+      setSyncStatus('ok', 'WebDAVに接続済み');
+      setOffline(false);
+      closeSettings();
+      await loadFromDav();
+    } else {
+      res.textContent = '❌ 接続失敗 (HTTP ' + r.status + ')　URL・認証情報を確認してください';
+    }
+  } catch(e) {
+    res.textContent = '❌ 接続エラー: ' + e.message;
+  }
+}
 
-(function init(){
-  document.getElementById('today-date').textContent=fmtDate(TODAY);
-  var rec=loadStorage().find(function(r){return r.date===TODAY;})||null;
-  if(rec){
-    menus=rec.menus||[];
+// ============================================================
+// WebDAV 低レベルAPI
+// ============================================================
+function makeAuthHeader(user, pass) {
+  return 'Basic ' + btoa(unescape(encodeURIComponent(user + ':' + pass)));
+}
+async function davFetch(method, fullUrl, user, pass, body) {
+  var headers = { 'Authorization': makeAuthHeader(user, pass) };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  return fetch(fullUrl, {
+    method:  method,
+    headers: headers,
+    body:    body !== undefined ? JSON.stringify(body) : undefined
+  });
+}
+
+// ============================================================
+// localStorage キャッシュ
+// ============================================================
+function loadCache()      { try { return JSON.parse(localStorage.getItem('tl_records') || '[]'); } catch(e) { return []; } }
+function saveCache(recs)  { localStorage.setItem('tl_records', JSON.stringify(recs)); }
+
+// ============================================================
+// WebDAV 読み書き
+// ============================================================
+async function loadFromDav() {
+  var c = getCfg();
+  if (!c.url || !c.user) { setSyncStatus('warn', '未設定 — ⚙️ から設定してください'); return; }
+  setSyncStatus('spin', '読み込み中...');
+  try {
+    var r = await davFetch('GET', c.url + DATA_FILENAME, c.user, c.pass);
+    if (r.status === 404) {
+      // 新規（空）
+      setSyncStatus('ok', 'WebDAV接続済み（新規データ）');
+      setOffline(false);
+      return;
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var data = await r.json();
+    saveCache(data); // ローカルキャッシュを上書き
+    setSyncStatus('ok', '同期済み — ' + new Date().toLocaleTimeString('ja-JP'));
+    setOffline(false);
+    renderFromCache();
+  } catch(e) {
+    setSyncStatus('err', 'WebDAV接続失敗（キャッシュで動作中）');
+    setOffline(true);
+  }
+}
+
+async function saveToDav(records) {
+  var c = getCfg();
+  if (!c.url || !c.user) return; // 未設定なら何もしない
+  setSyncStatus('spin', '保存中...');
+  try {
+    var r = await davFetch('PUT', c.url + DATA_FILENAME, c.user, c.pass, records);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    setSyncStatus('ok', '保存済み — ' + new Date().toLocaleTimeString('ja-JP'));
+    setOffline(false);
+  } catch(e) {
+    setSyncStatus('err', 'WebDAV保存失敗（ローカルに保持）');
+    setOffline(true);
+  }
+}
+
+// ============================================================
+// 統合レコード操作（ローカル + WebDAV）
+// ============================================================
+function getRecords()   { return loadCache(); }
+function saveRecords(r) { saveCache(r); saveToDav(r); }
+
+// ============================================================
+// 同期ボタン
+// ============================================================
+async function syncNow() {
+  await loadFromDav();
+  renderFromCache();
+}
+
+// ============================================================
+// UI ヘルパー
+// ============================================================
+function setSyncStatus(state, text) {
+  var dot   = document.getElementById('sync-dot');
+  var label = document.getElementById('sync-label');
+  dot.className = 'sync-dot ' + state;
+  label.textContent = text;
+}
+function setOffline(flag) {
+  document.getElementById('offline-banner').classList.toggle('show', flag);
+}
+function renderFromCache() {
+  var rec = getRecords().find(function(r){ return r.date === TODAY; }) || null;
+  if (rec) {
+    menus = rec.menus || [];
     renderMenus();
-    if(rec.saved){
-      document.getElementById('sleep-slider').value=rec.sleep||420;
-      document.getElementById('sl-taichou').value=rec.taichou||5;
-      document.getElementById('sl-stress').value=rec.stress||5;
-      document.getElementById('sl-nemuke').value=rec.nemuke||5;
-      document.getElementById('taichou-disp').textContent=rec.taichou||5;
-      document.getElementById('stress-disp').textContent=rec.stress||5;
-      document.getElementById('nemuke-disp').textContent=rec.nemuke||5;
-      document.getElementById('cond-saved').innerHTML='<span class="saved-dot"></span>本日分は記録済みです';
+    if (rec.saved) {
+      document.getElementById('sleep-slider').value = rec.sleep || 420;
+      document.getElementById('sl-taichou').value   = rec.taichou || 5;
+      document.getElementById('sl-stress').value    = rec.stress  || 5;
+      document.getElementById('sl-nemuke').value    = rec.nemuke  || 5;
+      document.getElementById('taichou-disp').textContent = rec.taichou || 5;
+      document.getElementById('stress-disp').textContent  = rec.stress  || 5;
+      document.getElementById('nemuke-disp').textContent  = rec.nemuke  || 5;
+      document.getElementById('cond-saved').innerHTML = '<span class="saved-dot"></span>本日分は記録済みです';
       updateSummaryFromRecord(rec);
     }
   }
   updateSleep();
   updateRecordCount();
   renderHistory();
-})();
+}
 
-function updateRpe(){document.getElementById('rpe-disp').textContent=document.getElementById('rpe-slider').value;}
+// ============================================================
+// アプリ本体ロジック（元コードと同等）
+// ============================================================
+function rpeCoef(r){ return r<=3?0.5:r<=6?1.0:r<=8?2.0:4.0; }
+function fmtDate(d){ var p=d.split('-'); return p[1]+'/'+p[2]; }
+function totalLoad(){ return menus.reduce(function(s,m){ return s+m.load; }, 0); }
+
+function updateRpe(){ document.getElementById('rpe-disp').textContent = document.getElementById('rpe-slider').value; }
 
 function addMenu(){
-  var name=document.getElementById('menu-name').value.trim()||'メニュー';
-  var rpe=parseInt(document.getElementById('rpe-slider').value);
-  var time=parseInt(document.getElementById('menu-time').value)||0;
-  var load=Math.round(rpe*time*rpeCoef(rpe));
-  menus.push({name,rpe,time,load});
-  document.getElementById('menu-name').value='';
+  var name = document.getElementById('menu-name').value.trim() || 'メニュー';
+  var rpe  = parseInt(document.getElementById('rpe-slider').value);
+  var time = parseInt(document.getElementById('menu-time').value) || 0;
+  var load = Math.round(rpe * time * rpeCoef(rpe));
+  menus.push({name, rpe, time, load});
+  document.getElementById('menu-name').value = '';
   renderMenus();
   saveTodayMenus();
 }
 
-function removeMenu(i){menus.splice(i,1);renderMenus();saveTodayMenus();}
+function removeMenu(i){ menus.splice(i,1); renderMenus(); saveTodayMenus(); }
 
 function renderMenus(){
-  var el=document.getElementById('menu-list');
-  el.innerHTML=menus.length?menus.map(function(m,i){
-    return '<div class="menu-row"><span class="name">'+m.name+'</span><span class="badge">RPE'+m.rpe+' / '+m.time+'分 → '+m.load+'</span><button class="del" onclick="removeMenu('+i+')">×</button></div>';
-  }).join(''):'<p class="note">まだメニューがありません</p>';
+  var el = document.getElementById('menu-list');
+  el.innerHTML = menus.length ? menus.map(function(m,i){
+    return '<div class="menu-row"><span class="name">'+m.name+'</span>'
+      +'<span class="badge">RPE'+m.rpe+' / '+m.time+'分 → '+m.load+'</span>'
+      +'<button class="del" onclick="removeMenu('+i+')">×</button></div>';
+  }).join('') : '<p class="note">まだメニューがありません</p>';
   updateTotals();
 }
 
 function updateTotals(){
-  var total=totalLoad();
-  document.getElementById('total-load').textContent=total;
-  document.getElementById('menu-count').textContent=menus.length;
-  var needed=total+TARGET;
-  document.getElementById('rec-sleep-val').textContent=needed+'分（'+(needed/60).toFixed(1)+'h）';
-  document.getElementById('rec-sleep-note').textContent=
-    menus.length===0?'メニューを入力すると表示されます':
-    needed>720?'12時間超 — 非常に負荷が高い日です':'目標：回復指数 +'+TARGET;
+  var total  = totalLoad();
+  var needed = total + TARGET;
+  document.getElementById('total-load').textContent  = total;
+  document.getElementById('menu-count').textContent  = menus.length;
+  document.getElementById('rec-sleep-val').textContent = needed+'分（'+(needed/60).toFixed(1)+'h）';
+  document.getElementById('rec-sleep-note').textContent =
+    menus.length === 0 ? 'メニューを入力すると表示されます'
+    : needed > 720     ? '12時間超 — 非常に負荷が高い日です'
+                       : '目標：回復指数 +'+TARGET;
   updateSleep();
-  document.getElementById('s-load').textContent=total;
+  document.getElementById('s-load').textContent = total;
 }
 
 function updateSleep(){
-  var sleep=parseInt(document.getElementById('sleep-slider').value)||0;
-  var rec=sleep-totalLoad();
-  document.getElementById('sleep-disp').textContent=sleep+'分（'+(sleep/60).toFixed(1)+'h）';
-  document.getElementById('recovery-val').textContent=(rec>=0?'+':'')+rec;
-  document.getElementById('s-recovery').textContent=(rec>=0?'+':'')+rec;
+  var sleep = parseInt(document.getElementById('sleep-slider').value) || 0;
+  var rec   = sleep - totalLoad();
+  document.getElementById('sleep-disp').textContent  = sleep+'分（'+(sleep/60).toFixed(1)+'h）';
+  document.getElementById('recovery-val').textContent = (rec>=0?'+':'')+rec;
+  document.getElementById('s-recovery').textContent   = (rec>=0?'+':'')+rec;
 }
 
 function saveTodayMenus(){
-  var records=loadStorage();
-  var idx=records.findIndex(function(r){return r.date===TODAY;});
-  var base=idx>=0?records[idx]:{date:TODAY,saved:false};
-  base.menus=menus;base.load=totalLoad();
-  if(idx>=0)records[idx]=base;else records.push(base);
-  saveStorage(records);
+  var records = getRecords();
+  var idx     = records.findIndex(function(r){ return r.date === TODAY; });
+  var base    = idx >= 0 ? records[idx] : {date:TODAY, saved:false};
+  base.menus  = menus;
+  base.load   = totalLoad();
+  if (idx >= 0) records[idx] = base; else records.push(base);
+  saveRecords(records);
 }
 
 function saveCondition(){
-  var sleep=parseInt(document.getElementById('sleep-slider').value)||0;
-  var t=parseInt(document.getElementById('sl-taichou').value);
-  var st=parseInt(document.getElementById('sl-stress').value);
-  var ne=parseInt(document.getElementById('sl-nemuke').value);
-  var total=totalLoad();
-  var entry={date:TODAY,menus:menus,load:total,sleep:sleep,recovery:sleep-total,taichou:t,stress:st,nemuke:ne,saved:true};
-  var records=loadStorage();
-  var idx=records.findIndex(function(r){return r.date===TODAY;});
-  if(idx>=0)records[idx]=entry;else records.push(entry);
-  saveStorage(records);
-  document.getElementById('cond-saved').innerHTML='<span class="saved-dot"></span>記録しました';
+  var sleep  = parseInt(document.getElementById('sleep-slider').value) || 0;
+  var t      = parseInt(document.getElementById('sl-taichou').value);
+  var st     = parseInt(document.getElementById('sl-stress').value);
+  var ne     = parseInt(document.getElementById('sl-nemuke').value);
+  var total  = totalLoad();
+  var entry  = {date:TODAY, menus:menus, load:total, sleep:sleep, recovery:sleep-total,
+                taichou:t, stress:st, nemuke:ne, saved:true};
+  var records = getRecords();
+  var idx     = records.findIndex(function(r){ return r.date === TODAY; });
+  if (idx >= 0) records[idx] = entry; else records.push(entry);
+  saveRecords(records);
+  document.getElementById('cond-saved').innerHTML = '<span class="saved-dot"></span>記録しました';
   updateSummaryFromRecord(entry);
   updateRecordCount();
   renderHistory();
 }
 
 function updateSummaryFromRecord(r){
-  document.getElementById('s-load').textContent=r.load||0;
-  document.getElementById('s-recovery').textContent=r.recovery!=null?(r.recovery>=0?'+':'')+r.recovery:'−';
-  document.getElementById('s-taichou').textContent=r.taichou||'−';
-  document.getElementById('s-stress').textContent=r.stress||'−';
-  document.getElementById('s-nemuke').textContent=r.nemuke||'−';
+  document.getElementById('s-load').textContent    = r.load || 0;
+  document.getElementById('s-recovery').textContent= r.recovery!=null?(r.recovery>=0?'+':'')+r.recovery:'−';
+  document.getElementById('s-taichou').textContent = r.taichou || '−';
+  document.getElementById('s-stress').textContent  = r.stress  || '−';
+  document.getElementById('s-nemuke').textContent  = r.nemuke  || '−';
 }
 
 function renderHistory(){
-  var records=loadStorage().filter(function(r){return r.saved;}).sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,7);
-  var el=document.getElementById('history-list');
-  el.innerHTML=records.length?records.map(function(r){
-    return '<div class="history-row"><span class="date">'+fmtDate(r.date)+'</span><span>負荷 '+r.load+'</span><span>眠気 '+r.nemuke+'</span><span>回復 '+(r.recovery>=0?'+':'')+r.recovery+'</span></div>';
-  }).join(''):'<p class="note">記録がありません</p>';
+  var records = getRecords()
+    .filter(function(r){ return r.saved; })
+    .sort(function(a,b){ return b.date.localeCompare(a.date); })
+    .slice(0, 7);
+  var el = document.getElementById('history-list');
+  el.innerHTML = records.length ? records.map(function(r){
+    return '<div class="history-row">'
+      +'<span class="date">'+fmtDate(r.date)+'</span>'
+      +'<span>負荷 '+r.load+'</span>'
+      +'<span>眠気 '+r.nemuke+'</span>'
+      +'<span>回復 '+(r.recovery>=0?'+':'')+r.recovery+'</span></div>';
+  }).join('') : '<p class="note">記録がありません</p>';
 }
 
 function updateRecordCount(){
-  document.getElementById('record-count').textContent=loadStorage().filter(function(r){return r.saved;}).length;
+  document.getElementById('record-count').textContent =
+    getRecords().filter(function(r){ return r.saved; }).length;
 }
 
 function exportCSV(){
-  var records=loadStorage().filter(function(r){return r.saved;}).sort(function(a,b){return a.date.localeCompare(b.date);});
-  if(!records.length){alert('エクスポートできるデータがありません');return;}
-  var csv='date,load,sleep_min,recovery,taichou,stress,nemuke\n'+
-    records.map(function(r){return[r.date,r.load,r.sleep,r.recovery,r.taichou,r.stress,r.nemuke].join(',');}).join('\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='training_log_'+TODAY+'.csv';
+  var records = getRecords()
+    .filter(function(r){ return r.saved; })
+    .sort(function(a,b){ return a.date.localeCompare(b.date); });
+  if (!records.length){ alert('エクスポートできるデータがありません'); return; }
+  var csv = 'date,load,sleep_min,recovery,taichou,stress,nemuke\n'
+    + records.map(function(r){
+        return [r.date,r.load,r.sleep,r.recovery,r.taichou,r.stress,r.nemuke].join(',');
+      }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'training_log_'+TODAY+'.csv';
   a.click();
 }
 
 function clearAll(){
-  if(confirm('全データを削除しますか？この操作は取り消せません。')){
+  if (confirm('全データを削除しますか？WebDAV上のファイルも削除されます。この操作は取り消せません。')){
+    var c = getCfg();
     localStorage.removeItem('tl_records');
-    menus=[];renderMenus();renderHistory();updateRecordCount();
-    document.getElementById('cond-saved').textContent='';
+    if (c.url && c.user) {
+      // WebDAV上のファイルも空配列で上書き
+      davFetch('PUT', c.url + DATA_FILENAME, c.user, c.pass, []);
+    }
+    menus = [];
+    renderMenus(); renderHistory(); updateRecordCount();
+    document.getElementById('cond-saved').textContent = '';
     alert('削除しました');
   }
 }
 
 function switchTab(t){
   ['workout','condition','summary'].forEach(function(id,i){
-    document.querySelectorAll('.tab')[i].classList.toggle('active',id===t);
-    document.getElementById('sec-'+id).classList.toggle('active',id===t);
+    document.querySelectorAll('.tab')[i].classList.toggle('active', id===t);
+    document.getElementById('sec-'+id).classList.toggle('active', id===t);
   });
-  if(t==='summary'){renderHistory();updateRecordCount();}
+  if (t === 'summary'){ renderHistory(); updateRecordCount(); }
 }
+
+// ============================================================
+// 起動処理
+// ============================================================
+(async function init(){
+  document.getElementById('today-date').textContent = fmtDate(TODAY);
+
+  // まずキャッシュで即時描画（ちらつき防止）
+  renderFromCache();
+
+  // 設定があればWebDAVから最新を取得
+  var c = getCfg();
+  if (c.url && c.user) {
+    await loadFromDav();
+    renderFromCache();
+  } else {
+    setSyncStatus('warn', '未設定 — ⚙️ から設定してください');
+  }
+})();
 </script>
 </body>
 </html>
