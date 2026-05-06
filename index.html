@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<title>トレーニング負荷記録</title>
+<style>
+:root{
+  --bg:#ffffff;--bg2:#f5f5f5;--bg3:#ebebeb;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e0e0e0;--border2:#d0d0d0;
+  --accent:#185FA5;--accent-bg:#E6F1FB;--accent-text:#0C447C;
+  --green:#0F6E56;--green-bg:#E1F5EE;--green-text:#085041;
+  --radius:10px;--radius-sm:7px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+    --border:#3a3a3c;--border2:#48484a;
+    --accent-bg:#0d2d4a;--accent-text:#90c4f0;
+    --green-bg:#0a2e26;--green-text:#6ecfb5;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{padding:1rem;max-width:480px;margin:0 auto}
+h1{font-size:17px;font-weight:600;margin-bottom:1rem;color:var(--text)}
+.tabs{display:flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:1.25rem}
+.tab{flex:1;padding:9px 4px;font-size:13px;text-align:center;cursor:pointer;background:var(--bg);color:var(--text2);border:none;transition:background 0.15s;font-family:inherit}
+.tab.active{background:var(--bg2);color:var(--text);font-weight:500}
+.section{display:none}.section.active{display:block}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.125rem;margin-bottom:12px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.metric{background:var(--bg2);border-radius:var(--radius-sm);padding:11px 12px}
+.metric-label{font-size:12px;color:var(--text2);margin-bottom:3px}
+.metric-value{font-size:22px;font-weight:500}
+.metric-value.accent{color:var(--accent)}
+.metric-value.green{color:var(--green)}
+.label{font-size:13px;color:var(--text2);margin-bottom:6px;display:block;margin-top:10px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+input[type=text],input[type=number]{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:8px 10px;font-size:15px;color:var(--text);font-family:inherit;outline:none;
+  transition:border-color 0.15s;
+}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--accent)}
+input[type=text]{width:100%}
+input[type=number]{width:76px;text-align:center}
+input[type=range]{flex:1;accent-color:var(--accent)}
+.rpe-val{font-size:16px;font-weight:600;min-width:22px;text-align:right;color:var(--text)}
+button{
+  background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:10px 16px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;
+  transition:opacity 0.15s;
+}
+button:active{opacity:0.75}
+.add-btn{width:100%;margin-top:6px}
+.menu-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;background:var(--bg2);border-radius:var(--radius-sm);padding:8px 10px}
+.menu-row .name{flex:1;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.menu-row .badge{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--accent-bg);color:var(--accent-text);font-weight:500;white-space:nowrap}
+.menu-row .del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:0 2px;line-height:1}
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0}
+.section-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px}
+.note{font-size:12px;color:var(--text2)}
+.recommend-box{background:var(--green-bg);border-radius:var(--radius-sm);padding:12px 14px;margin-top:4px}
+.recommend-label{font-size:12px;color:var(--green);margin-bottom:2px}
+.recommend-value{font-size:26px;font-weight:600;color:var(--green-text)}
+.recommend-note{font-size:12px;color:var(--green);margin-top:2px}
+.slider-row{margin-bottom:16px}
+.slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.slider-label span:first-child{font-size:13px;color:var(--text2)}
+.slider-label .val{font-size:16px;font-weight:600;color:var(--text);min-width:24px;text-align:right}
+.slider-row input[type=range]{width:100%}
+.history-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.history-row:last-child{border-bottom:none}
+.history-row .date{color:var(--text2);min-width:40px}
+.btn-secondary{background:var(--bg2);color:var(--text);border:1px solid var(--border2);width:100%}
+.btn-danger{background:none;color:#C0392B;border:1px solid #C0392B;width:100%;margin-top:8px}
+.saved-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:middle}
+.record-count{font-size:12px;color:var(--text2);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>トレーニング負荷記録</h1>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('workout')">ワークアウト</button>
+    <button class="tab" onclick="switchTab('condition')">体調記録</button>
+    <button class="tab" onclick="switchTab('summary')">サマリー</button>
+  </div>
+
+  <!-- WORKOUT -->
+  <div id="sec-workout" class="section active">
+    <div class="card">
+      <p class="section-title">メニューを追加</p>
+      <span class="label" style="margin-top:0">メニュー名</span>
+      <input type="text" id="menu-name" placeholder="例: ランニング、スクワット"/>
+      <span class="label">RPE（自覚的運動強度）</span>
+      <div class="row">
+        <span style="font-size:12px;color:var(--text2)">1</span>
+        <input type="range" id="rpe-slider" min="1" max="10" value="5" step="1" oninput="updateRpe()"/>
+        <span style="font-size:12px;color:var(--text2)">10</span>
+        <span class="rpe-val" id="rpe-disp">5</span>
+      </div>
+      <span class="label">時間（分）</span>
+      <div class="row">
+        <input type="number" id="menu-time" value="30" min="1" max="300"/>
+        <span style="font-size:13px;color:var(--text2)">分</span>
+      </div>
+      <button class="add-btn" onclick="addMenu()">＋ 追加</button>
+    </div>
+
+    <div class="card">
+      <p class="section-title">本日のメニュー <span id="today-date" style="font-weight:400;color:var(--text2)"></span></p>
+      <div id="menu-list"><p class="note">まだメニューがありません</p></div>
+      <hr class="divider"/>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">総負荷</div><div class="metric-value accent" id="total-load">0</div></div>
+        <div class="metric"><div class="metric-label">メニュー数</div><div class="metric-value" id="menu-count">0</div></div>
+      </div>
+      <div class="recommend-box">
+        <div class="recommend-label">回復指数400に必要な睡眠時間</div>
+        <div class="recommend-value" id="rec-sleep-val">400分（6.7h）</div>
+        <div class="recommend-note" id="rec-sleep-note">目標：回復指数 +400</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONDITION -->
+  <div id="sec-condition" class="section">
+    <div class="card">
+      <p class="section-title">睡眠時間</p>
+      <div class="slider-row">
+        <div class="slider-label"><span>昨夜の睡眠</span><span class="val" id="sleep-disp">420分（7.0h）</span></div>
+        <input type="range" id="sleep-slider" min="0" max="720" value="420" step="10" oninput="updateSleep()"/>
+      </div>
+      <div class="metric">
+        <div class="metric-label">回復指数（睡眠 − 総負荷）</div>
+        <div class="metric-value green" id="recovery-val">+420</div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-title">体調チェック（各10段階）</p>
+      <div class="slider-row">
+        <div class="slider-label"><span>体調</span><span class="val" id="taichou-disp">5</span></div>
+        <input type="range" id="sl-taichou" min="1" max="10" value="5" step="1" oninput="document.getElementById('taichou-disp').textContent=this.value"/>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>ストレス</span><span class="val" id="stress-disp">5</span></div>
+        <input type="range" id="sl-stress" min="1" max="10" value="5" step="1" oninput="document.getElementById('stress-disp').textContent=this.value"/>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>眠気</span><span class="val" id="nemuke-disp">5</span></div>
+        <input type="range" id="sl-nemuke" min="1" max="10" value="5" step="1" oninput="document.getElementById('nemuke-disp').textContent=this.value"/>
+      </div>
+      <hr class="divider"/>
+      <button onclick="saveCondition()" style="width:100%">記録する</button>
+      <p class="note" id="cond-saved" style="text-align:center;margin-top:8px"></p>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="sec-summary" class="section">
+    <div class="card">
+      <p class="section-title">今日のサマリー</p>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">総負荷</div><div class="metric-value accent" id="s-load">0</div></div>
+        <div class="metric"><div class="metric-label">回復指数</div><div class="metric-value green" id="s-recovery">−</div></div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">体調</div><div class="metric-value" id="s-taichou">−</div></div>
+        <div class="metric"><div class="metric-label">眠気</div><div class="metric-value" id="s-nemuke">−</div></div>
+      </div>
+      <div class="metric"><div class="metric-label">ストレス</div><div class="metric-value" id="s-stress">−</div></div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">直近の記録</p>
+      <div id="history-list"><p class="note">記録がありません</p></div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">データ管理</p>
+      <p class="record-count">保存件数: <span id="record-count">0</span> 件</p>
+      <button class="btn-secondary" onclick="exportCSV()">📥 CSVエクスポート</button>
+      <button class="btn-danger" onclick="clearAll()">🗑 全データ削除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var TARGET=400;
+var TODAY=new Date().toISOString().slice(0,10);
+var menus=[];
+
+function rpeCoef(r){return r<=3?0.5:r<=6?1.0:r<=8?2.0:4.0;}
+function fmtDate(d){var p=d.split('-');return p[1]+'/'+p[2];}
+function totalLoad(){return menus.reduce(function(s,m){return s+m.load;},0);}
+function loadStorage(){try{return JSON.parse(localStorage.getItem('tl_records')||'[]');}catch(e){return[];}}
+function saveStorage(r){localStorage.setItem('tl_records',JSON.stringify(r));}
+
+(function init(){
+  document.getElementById('today-date').textContent=fmtDate(TODAY);
+  var rec=loadStorage().find(function(r){return r.date===TODAY;})||null;
+  if(rec){
+    menus=rec.menus||[];
+    renderMenus();
+    if(rec.saved){
+      document.getElementById('sleep-slider').value=rec.sleep||420;
+      document.getElementById('sl-taichou').value=rec.taichou||5;
+      document.getElementById('sl-stress').value=rec.stress||5;
+      document.getElementById('sl-nemuke').value=rec.nemuke||5;
+      document.getElementById('taichou-disp').textContent=rec.taichou||5;
+      document.getElementById('stress-disp').textContent=rec.stress||5;
+      document.getElementById('nemuke-disp').textContent=rec.nemuke||5;
+      document.getElementById('cond-saved').innerHTML='<span class="saved-dot"></span>本日分は記録済みです';
+      updateSummaryFromRecord(rec);
+    }
+  }
+  updateSleep();
+  updateRecordCount();
+  renderHistory();
+})();
+
+function updateRpe(){document.getElementById('rpe-disp').textContent=document.getElementById('rpe-slider').value;}
+
+function addMenu(){
+  var name=document.getElementById('menu-name').value.trim()||'メニュー';
+  var rpe=parseInt(document.getElementById('rpe-slider').value);
+  var time=parseInt(document.getElementById('menu-time').value)||0;
+  var load=Math.round(rpe*time*rpeCoef(rpe));
+  menus.push({name,rpe,time,load});
+  document.getElementById('menu-name').value='';
+  renderMenus();
+  saveTodayMenus();
+}
+
+function removeMenu(i){menus.splice(i,1);renderMenus();saveTodayMenus();}
+
+function renderMenus(){
+  var el=document.getElementById('menu-list');
+  el.innerHTML=menus.length?menus.map(function(m,i){
+    return '<div class="menu-row"><span class="name">'+m.name+'</span><span class="badge">RPE'+m.rpe+' / '+m.time+'分 → '+m.load+'</span><button class="del" onclick="removeMenu('+i+')">×</button></div>';
+  }).join(''):'<p class="note">まだメニューがありません</p>';
+  updateTotals();
+}
+
+function updateTotals(){
+  var total=totalLoad();
+  document.getElementById('total-load').textContent=total;
+  document.getElementById('menu-count').textContent=menus.length;
+  var needed=total+TARGET;
+  document.getElementById('rec-sleep-val').textContent=needed+'分（'+(needed/60).toFixed(1)+'h）';
+  document.getElementById('rec-sleep-note').textContent=
+    menus.length===0?'メニューを入力すると表示されます':
+    needed>720?'12時間超 — 非常に負荷が高い日です':'目標：回復指数 +'+TARGET;
+  updateSleep();
+  document.getElementById('s-load').textContent=total;
+}
+
+function updateSleep(){
+  var sleep=parseInt(document.getElementById('sleep-slider').value)||0;
+  var rec=sleep-totalLoad();
+  document.getElementById('sleep-disp').textContent=sleep+'分（'+(sleep/60).toFixed(1)+'h）';
+  document.getElementById('recovery-val').textContent=(rec>=0?'+':'')+rec;
+  document.getElementById('s-recovery').textContent=(rec>=0?'+':'')+rec;
+}
+
+function saveTodayMenus(){
+  var records=loadStorage();
+  var idx=records.findIndex(function(r){return r.date===TODAY;});
+  var base=idx>=0?records[idx]:{date:TODAY,saved:false};
+  base.menus=menus;base.load=totalLoad();
+  if(idx>=0)records[idx]=base;else records.push(base);
+  saveStorage(records);
+}
+
+function saveCondition(){
+  var sleep=parseInt(document.getElementById('sleep-slider').value)||0;
+  var t=parseInt(document.getElementById('sl-taichou').value);
+  var st=parseInt(document.getElementById('sl-stress').value);
+  var ne=parseInt(document.getElementById('sl-nemuke').value);
+  var total=totalLoad();
+  var entry={date:TODAY,menus:menus,load:total,sleep:sleep,recovery:sleep-total,taichou:t,stress:st,nemuke:ne,saved:true};
+  var records=loadStorage();
+  var idx=records.findIndex(function(r){return r.date===TODAY;});
+  if(idx>=0)records[idx]=entry;else records.push(entry);
+  saveStorage(records);
+  document.getElementById('cond-saved').innerHTML='<span class="saved-dot"></span>記録しました';
+  updateSummaryFromRecord(entry);
+  updateRecordCount();
+  renderHistory();
+}
+
+function updateSummaryFromRecord(r){
+  document.getElementById('s-load').textContent=r.load||0;
+  document.getElementById('s-recovery').textContent=r.recovery!=null?(r.recovery>=0?'+':'')+r.recovery:'−';
+  document.getElementById('s-taichou').textContent=r.taichou||'−';
+  document.getElementById('s-stress').textContent=r.stress||'−';
+  document.getElementById('s-nemuke').textContent=r.nemuke||'−';
+}
+
+function renderHistory(){
+  var records=loadStorage().filter(function(r){return r.saved;}).sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,7);
+  var el=document.getElementById('history-list');
+  el.innerHTML=records.length?records.map(function(r){
+    return '<div class="history-row"><span class="date">'+fmtDate(r.date)+'</span><span>負荷 '+r.load+'</span><span>眠気 '+r.nemuke+'</span><span>回復 '+(r.recovery>=0?'+':'')+r.recovery+'</span></div>';
+  }).join(''):'<p class="note">記録がありません</p>';
+}
+
+function updateRecordCount(){
+  document.getElementById('record-count').textContent=loadStorage().filter(function(r){return r.saved;}).length;
+}
+
+function exportCSV(){
+  var records=loadStorage().filter(function(r){return r.saved;}).sort(function(a,b){return a.date.localeCompare(b.date);});
+  if(!records.length){alert('エクスポートできるデータがありません');return;}
+  var csv='date,load,sleep_min,recovery,taichou,stress,nemuke\n'+
+    records.map(function(r){return[r.date,r.load,r.sleep,r.recovery,r.taichou,r.stress,r.nemuke].join(',');}).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='training_log_'+TODAY+'.csv';
+  a.click();
+}
+
+function clearAll(){
+  if(confirm('全データを削除しますか？この操作は取り消せません。')){
+    localStorage.removeItem('tl_records');
+    menus=[];renderMenus();renderHistory();updateRecordCount();
+    document.getElementById('cond-saved').textContent='';
+    alert('削除しました');
+  }
+}
+
+function switchTab(t){
+  ['workout','condition','summary'].forEach(function(id,i){
+    document.querySelectorAll('.tab')[i].classList.toggle('active',id===t);
+    document.getElementById('sec-'+id).classList.toggle('active',id===t);
+  });
+  if(t==='summary'){renderHistory();updateRecordCount();}
+}
+</script>
+</body>
+</html>
